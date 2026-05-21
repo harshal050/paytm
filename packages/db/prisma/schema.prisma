@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String @id @unique @default(uuid())
+  name              String
+  email             String @unique
+  password          String
+  balance           Balance?
+  onRampTransaction OnRampTransaction[]
+}
+
+model Balance {
+  id                String @id @default(uuid())
+  amount            Int @default(0)
+  userId            String @unique
+
+  user              User  @relation(fields:[userId] , references:[id])
+}
+
+model OnRampTransaction {
+  id                String @id @default(uuid())
+  amount            Int
+  to                String @unique
+  time              DateTime
+  status            Status
+       
+  user              User  @relation(fields:[to] , references:[id])
+}
+
+enum Status {
+  PENDING
+  SUCCESS
+  FAILD
+}
